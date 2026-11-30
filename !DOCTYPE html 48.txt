@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Утренний китайский 🌅 — 早上好！</title>
+<style>
+  :root{
+    --bg:#fff8ef; --card:#ffffff; --accent:#ff6b6b; --accent2:#4ecdc4;
+    --accent3:#ffa62b; --ink:#2d3436; --soft:#ffe3d0; --soft2:#d3f3f1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:linear-gradient(160deg,#fff3e4,#e8fbf9 70%);
+    color:var(--ink); min-height:100vh;
+  }
+  header{
+    text-align:center; padding:28px 16px 10px;
+  }
+  header h1{font-size:clamp(1.6rem,4vw,2.4rem);}
+  header .big-char{
+    font-size:clamp(3rem,9vw,5.5rem); font-weight:700; letter-spacing:.08em;
+    background:linear-gradient(90deg,var(--accent),var(--accent3));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tabs{
+    display:flex; justify-content:center; gap:8px; flex-wrap:wrap;
+    padding:14px; position:sticky; top:0; z-index:10;
+    background:rgba(255,248,239,.92); backdrop-filter:blur(6px);
+  }
+  .tabs button{
+    border:2px solid var(--accent2); background:#fff; color:var(--ink);
+    padding:10px 18px; border-radius:999px; font-size:1rem; cursor:pointer;
+    transition:.15s; font-weight:600;
+  }
+  .tabs button.active, .tabs button:hover{
+    background:var(--accent2); color:#fff; transform:translateY(-2px);
+  }
+  main{max-width:1000px;margin:0 auto;padding:10px 16px 60px;}
+  section.page{display:none;animation:fade .3s;}
+  section.page.show{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* flashcards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+  .flash{
+    background:var(--card); border-radius:18px; padding:18px; text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.07); cursor:pointer;
+    transition:.2s; perspective:600px;
+  }
+  .flash:hover{transform:translateY(-4px);}
+  .flash .emoji{font-size:3rem;}
+  .flash .hanzi{font-size:2.4rem; font-weight:700; margin:6px 0;}
+  .flash .pinyin{color:#888; font-size:1.1rem;}
+  .flash .trans{font-size:1.05rem; color:var(--accent); font-weight:700; margin-top:4px;}
+  .flash .extra{display:none; margin-top:8px; border-top:1px dashed #eee; padding-top:8px; color:#555; font-size:.95rem;}
+  .flash.open .extra{display:block;}
+  .flash .say{
+    margin-top:10px; border:none; background:var(--soft); border-radius:999px;
+    padding:6px 14px; cursor:pointer; font-size:1rem;
+  }
+  .flash .say:hover{background:var(--accent); color:#fff;}
+
+  /* grammar */
+  .gram-card{background:var(--card);border-radius:18px;padding:22px;margin-bottom:20px;
+    box-shadow:0 6px 18px rgba(0,0,0,.07);}
+  .gram-card h3{margin-bottom:10px;color:var(--accent);}
+  .sentence{
+    background:var(--soft); border-radius:14px; padding:14px; margin:10px 0;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  }
+  .sentence .zh{font-size:1.7rem; font-weight:700;}
+  .sentence .py{color:#888;}
+  .sentence .ru{margin-left:auto; color:#666; font-style:italic;}
+  .chip{display:inline-block;background:#fff;border:1.5px solid var(--accent2);
+    border-radius:999px;padding:4px 12px;margin:4px;font-size:.95rem;}
+  .chip b{color:var(--accent);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;}
+  th,td{padding:10px;border-bottom:1px solid #f0e0d0;text-align:left;}
+  th{background:var(--soft);}
+
+  /* quiz */
+  .quiz-box{background:var(--card);border-radius:18px;padding:24px;
+    box-shadow:0 6px 18px rgba(0,0,0,.07); text-align:center;}
+  .quiz-box .q{font-size:1.8rem;font-weight:700;margin:14px 0;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto;}
+  .opts button{
+    padding:14px;font-size:1.05rem;border-radius:12px;border:2px solid #eee;
+    background:#fafafa;cursor:pointer;transition:.15s;font-weight:600;
+  }
+  .opts button:hover{border-color:var(--accent2);}
+  .opts button.correct{background:#c8f7c5;border-color:#2ecc71;}
+  .opts button.wrong{background:#ffd0d0;border-color:#e74c3c;}
+  .qbar{height:10px;background:#eee;border-radius:999px;overflow:hidden;margin:14px 0;}
+  .qbar div{height:100%;background:var(--accent2);width:0;transition:.3s;}
+  .score{font-size:1.2rem;font-weight:700;color:var(--accent3);}
+  .next-btn{margin-top:16px;padding:12px 30px;border:none;border-radius:999px;
+    background:var(--accent);color:#fff;font-size:1.05rem;cursor:pointer;display:none;}
+
+  /* match game */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:0 auto;}
+  .match div{
+    background:#fff;border-radius:12px;padding:14px;text-align:center;
+    font-size:1.15rem;cursor:pointer;border:2px solid #eee;transition:.15s;font-weight:600;
+  }
+  .match div.sel{border-color:var(--accent3);background:#fff4e0;}
+  .match div.done{background:#c8f7c5;border-color:#2ecc71;cursor:default;opacity:.75;}
+  .match-score{text-align:center;font-size:1.3rem;font-weight:700;color:var(--accent);margin-top:14px;}
+
+  /* builder */
+  .builder-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0;}
+  .builder-pool span{
+    background:#fff;border:2px solid var(--accent2);border-radius:10px;
+    padding:8px 14px;font-size:1.3rem;font-weight:700;cursor:pointer;
+  }
+  .builder-slot{
+    min-height:56px;background:#fff;border:2px dashed var(--accent3);border-radius:12px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px;margin-bottom:10px;
+  }
+  .builder-slot span{background:var(--soft);border-radius:8px;padding:6px 12px;
+    font-size:1.3rem;font-weight:700;cursor:pointer;}
+  .feedback{font-size:1.2rem;font-weight:700;margin-top:10px;min-height:1.6em;}
+  .feedback.ok{color:#27ae60;} .feedback.no{color:#e74c3c;}
+  .btn{
+    padding:10px 24px;border:none;border-radius:999px;background:var(--accent2);
+    color:#fff;font-size:1rem;cursor:pointer;font-weight:600;
+  }
+  .btn:hover{filter:brightness(1.1);}
+  .note{background:var(--soft2);border-radius:14px;padding:14px 18px;margin:12px 0;
+    border-left:5px solid var(--accent2);}
+  .big-btn-speech{
+    font-size:1.4rem;background:#fff;border:2px solid var(--accent);border-radius:999px;
+    padding:8px 20px;cursor:pointer;
+  }
+  .big-btn-speech:hover{background:var(--accent);color:#fff;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="big-char">早上好！</div>
+  <h1>🌅 Утренний китайский: завтрак и грамматика</h1>
+  <p style="color:#888;margin-top:6px;">Zǎoshang hǎo! — Доброе утро! Интерактивный урок для начинающих</p>
+</header>
+
+<nav class="tabs">
+  <button data-tab="words" class="active">📇 Карточки</button>
+  <button data-tab="grammar">📖 Грамматика</button>
+  <button data-tab="speak">🔊 Произношение</button>
+  <button data-tab="builder">🧱 Собери фразу</button>
+  <button data-tab="match">🎯 Найди пару</button>
+  <button data-tab="quiz">🏆 Викторина</button>
+</nav>
+
+<main>
+
+<!-- ============ WORDS ============ -->
+<section class="page show" id="words">
+  <h2 style="margin-bottom:14px;">Новые слова — 生词 (shēngcí)</h2>
+  <p style="margin-bottom:14px;color:#666;">Нажми на карточку, чтобы увидеть пример. 🎧 — послушать произношение.</p>
+  <div class="grid" id="flashGrid"></div>
+</section>
+
+<!-- ============ GRAMMAR ============ -->
+<section class="page" id="grammar">
+  <h2 style="margin-bottom:14px;">Грамматика урока 📖</h2>
+
+  <div class="gram-card">
+    <h3>1️⃣ Порядок слов: Подлежащее + Сказуемое + Дополнение</h3>
+    <p>В китайском предложении глагол стоит <b>после</b> подлежащего и <b>перед</b> дополнением:</p>
+    <div class="sentence"><span class="zh">我喝牛奶</span><span class="py">Wǒ hē niúnǎi</span><span class="ru">Я пью молоко</span></div>
+    <p style="margin-top:8px;">
+      <span class="chip"><b>我</b> — я</span>
+      <span class="chip"><b>喝</b> — пить</span>
+      <span class="chip"><b>牛奶</b> — молоко</span>
+    </p>
+    <div class="note">⚠️ Между глаголом и дополнением нет предлогов: буквально «я — пить — молоко».</div>
+  </div>
+
+  <div class="gram-card">
+    <h3>2️⃣ Отрицание с 不 (bù) — «не»</h3>
+    <p>Чтобы сказать «не», поставь <b>不</b> <u>перед глаголом</u>:</p>
+    <div class="sentence"><span class="zh">我不喝咖啡</span><span class="py">Wǒ bù hē kāfēi</span><span class="ru">Я не пью кофе</span></div>
+    <table>
+      <tr><th>Утверждение</th><th>Отрицание</th></tr>
+      <tr><td>我喝牛奶。<br><small>Я пью молоко.</small></td><td>我<b>不</b>喝牛奶。<br><small>Я не пью молоко.</small></td></tr>
+      <tr><td>我吃鸡蛋。<br><small>Я ем яйцо.</small></td><td>我<b>不</b>吃鸡蛋。<br><small>Я не ем яйцо.</small></td></tr>
+    </table>
+  </div>
+
+  <div class="gram-card">
+    <h3>3️⃣ Вопрос со словом 什么 (shénme) — «что?»</h3>
+    <p>Вопросительное слово <b>занимает место ответа</b> — порядок слов не меняется!</p>
+    <div class="sentence"><span class="zh">你喝什么？</span><span class="py">Nǐ hē shénme?</span><span class="ru">Что ты пьёшь?</span></div>
+    <div class="sentence"><span class="zh">你吃什么？</span><span class="py">Nǐ chī shénme?</span><span class="ru">Что ты ешь?</span></div>
+    <div class="note">💡 <b>什么</b> стоит там же, где было бы слово-ответ: 我喝牛奶 → 你喝<b>什么</b>？</div>
+  </div>
+
+  <div class="gram-card">
+    <h3>4️⃣ Приветствие 早上好 (Zǎoshang hǎo)</h3>
+    <div class="sentence"><span class="zh">早上好！</span><span class="py">Zǎoshang hǎo!</span><span class="ru">Доброе утро!</span></div>
+    <p>早上 (утро) + 好 (хорошо) = «добрый утренний». Так же строятся 你好 (привет) и 晚上好 (добрый вечер).</p>
+  </div>
+</section>
+
+<!-- ============ SPEAK ============ -->
+<section class="page" id="speak">
+  <h2 style="margin-bottom:14px;">🔊 Произношение: слушай и повторяй</h2>
+  <p style="margin-bottom:14px;color:#666;">Нажми 🎧, послушай китайскую речь и повтори вслух. Обрати внимание на тоны!</p>
+  <div class="grid" id="speakGrid"></div>
+  <div class="note" style="margin-top:16px;">
+    🎼 <b>Тоны пиньиня:</b> 1-й — высокий ровный (mā), 2-й — восходящий (má),
+    3-й — падающе-восходящий (mǎ), 4-й — резко падающий (mà). Например: 牛奶 niú<b>nǎi</b> — 2-й + 3-й тоны.
+  </div>
+</section>
+
+<!-- ============ BUILDER ============ -->
+<section class="page" id="builder">
+  <h2 style="margin-bottom:14px;">🧱 Собери фразу по-русски</h2>
+  <p style="margin-bottom:10px;color:#666;">Составь китайское предложение, соответствующее русскому переводу. Нажми на блоки в правильном порядке.</p>
+  <div class="builder-pool" id="pool"></div>
+  <div class="builder-slot" id="slot"><span style="color:#bbb;font-weight:400;">← сюда</span></div>
+  <div style="text-align:center;">
+    <button class="btn" onclick="checkBuild()">Проверить ✓</button>
+    <button class="btn" style="background:var(--accent3);" onclick="resetBuild()">Заново ↺</button>
+    <button class="btn" style="background:#999;display:none;" id="nextBuildBtn" onclick="nextBuild()">Дальше →</button>
+  </div>
+  <div class="feedback" id="buildFeedback" style="text-align:center;"></div>
+</section>
+
+<!-- ============ MATCH ============ -->
+<section class="page" id="match">
+  <h2 style="margin-bottom:14px;">🎯 Найди пару: иероглиф — перевод</h2>
+  <p style="text-align:center;color:#666;margin-bottom:12px;">Нажми на иероглиф, потом на его перевод.</p>
+  <div class="match" id="matchGrid"></div>
+  <div class="match-score" id="matchScore"></div>
+  <div style="text-align:center;margin-top:12px;">
+    <button class="btn" onclick="startMatch()">Новая игра ↺</button>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="page" id="quiz">
+  <div class="quiz-box">
+    <div class="qbar"><div id="qbarFill"></div></div>
+    <div class="score" id="qScore"></div>
+    <div class="q" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="feedback" id="qFeedback"></div>
+    <button class="next-btn" id="qNext" onclick="nextQ()">Следующий вопрос →</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+const WORDS = [
+  {zh:'面包', py:'miànbāo', ru:'хлеб', emoji:'🍞', ex:'我吃面包。', exPy:'Wǒ chī miànbāo.', exRu:'Я ем хлеб.'},
+  {zh:'鸡蛋', py:'jīdàn', ru:'яйцо', emoji:'🥚', ex:'我吃鸡蛋。', exPy:'Wǒ chī jīdàn.', exRu:'Я ем яйцо.'},
+  {zh:'牛奶', py:'niúnǎi', ru:'молоко', emoji:'🥛', ex:'我喝牛奶。', exPy:'Wǒ hē niúnǎi.', exRu:'Я пью молоко.'},
+  {zh:'咖啡', py:'kāfēi', ru:'кофе', emoji:'☕', ex:'我不喝咖啡。', exPy:'Wǒ bù hē kāfēi.', exRu:'Я не пью кофе.'},
+  {zh:'吃', py:'chī', ru:'есть', emoji:'🍽️', ex:'你吃什么？', exPy:'Nǐ chī shénme?', exRu:'Что ты ешь?'},
+  {zh:'喝', py:'hē', ru:'пить', emoji:'🥤', ex:'你喝什么？', exPy:'Nǐ hē shénme?', exRu:'Что ты пьёшь?'},
+  {zh:'早上', py:'zǎoshang', ru:'утро', emoji:'🌅', ex:'早上好！', exPy:'Zǎoshang hǎo!', exRu:'Доброе утро!'},
+];
+
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN'; u.rate=0.8;
+    const voices = speechSynthesis.getVoices();
+    const zh = voices.find(v=>v.lang && v.lang.startsWith('zh'));
+    if(zh) u.voice = zh;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+speechSynthesis.onvoiceschanged = ()=>{};
+
+/* Tabs */
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section.page').forEach(x=>x.classList.remove('show'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('show');
+    if(b.dataset.tab==='quiz' && !quizStarted) startQuiz();
+  };
+});
+
+/* Flashcards */
+const fg = document.getElementById('flashGrid');
+WORDS.forEach(w=>{
+  const d=document.createElement('div');
+  d.className='flash';
+  d.innerHTML=`<div class="emoji">${w.emoji}</div>
+    <div class="hanzi">${w.zh}</div>
+    <div class="pinyin">${w.py}</div>
+    <div class="trans">${w.ru}</div>
+    <div class="extra">💬 <b>${w.ex}</b> <small>${w.exPy}</small><br>${w.exRu}</div>
+    <button class="say">🎧 слушать</button>`;
+  d.onclick=(e)=>{
+    if(e.target.classList.contains('say')){ speak(w.zh); return; }
+    d.classList.toggle('open');
+  };
+  fg.appendChild(d);
+});
+
+/* Speak page */
+const sg=document.getElementById('speakGrid');
+WORDS.forEach(w=>{
+  const d=document.createElement('div');
+  d.className='flash';
+  d.innerHTML=`<div style="font-size:1.9rem;font-weight:700;">${w.zh}</div>
+    <div class="pinyin" style="font-size:1.25rem;">${w.py}</div>
+    <div class="trans">${w.emoji} ${w.ru}</div>
+    <button class="say" style="font-size:1.1rem;">🎧 Прослушать</button>`;
+  d.querySelector('.say').onclick=()=>speak(w.zh);
+  sg.appendChild(d);
+});
+
+/* Builder */
+const BUILD_TASKS=[
+  {target:'我喝牛奶。', pieces:['牛奶','喝','我','。'], hint:'Я пью молоко.'},
+  {target:'我不喝咖啡。', pieces:['不','咖啡','喝','我','。'], hint:'Я не пью кофе.'},
+  {target:'你喝什么？', pieces:['什么','喝','你','？'], hint:'Что ты пьёшь?'},
+  {target:'你吃什么？', pieces:['吃','你','什么','？'], hint:'Что ты ешь?'},
+  {target:'早上好！', pieces:['！','早上','好'], hint:'Доброе утро!'},
+];
+let bIdx=0;
+function loadBuild(){
+  document.getElementById('buildFeedback').textContent='';
+  document.getElementById('nextBuildBtn').style.display='none';
+  const t=BUILD_TASKS[bIdx];
+  document.querySelector('#builder h2').nextElementSibling.textContent=
+    `Задание ${bIdx+1}/${BUILD_TASKS.length}: собери фразу «${t.hint}»`;
+  const pool=document.getElementById('pool');
+  const slot=document.getElementById('slot');
+  pool.innerHTML=''; slot.innerHTML='<span style="color:#bbb;font-weight:400;">← сюда</span>';
+  [...t.pieces].sort(()=>Math.random()-.5).forEach(p=>{
+    const s=document.createElement('span'); s.textContent=p;
+    s.onclick=()=>{
+      slot.querySelector('span[style]')?.remove();
+      const c=s.cloneNode(true);
+      c.onclick=()=>{ pool.appendChild(c); };
+      slot.appendChild(c);
+    };
+    pool.appendChild(s);
+  });
+}
+function resetBuild(){ loadBuild(); }
+function checkBuild(){
+  const slot=document.getElementById('slot');
+  const built=[...slot.children].map(c=>c.textContent).join('');
+  const fb=document.getElementById('buildFeedback');
+  if(built===BUILD_TASKS[bIdx].target){
+    fb.textContent='✅ Отлично! Правильно!'; fb.className='feedback ok';
+    document.getElementById('nextBuildBtn').style.display='inline-block';
+    speak(BUILD_TASKS[bIdx].target);
+  } else {
+    fb.textContent='❌ Пока не так. Попробуй ещё раз!'; fb.className='feedback no';
+  }
+}
+function nextBuild(){ bIdx=(bIdx+1)%BUILD_TASKS.length; loadBuild(); }
+loadBuild();
+
+/* Match */
+let mSel=null, mDone=0;
+function startMatch(){
+  const g=document.getElementById('matchGrid');
+  g.innerHTML=''; mSel=null; mDone=0;
+  document.getElementById('matchScore').textContent='';
+  const items=[...WORDS].sort(()=>Math.random()-.5).slice(0,5);
+  const zhSide=items.map((w,i)=>({txt:w.zh, py:w.py, id:i}));
+  const ruSide=items.map((w,i)=>({txt:`${w.emoji} ${w.ru}`, id:i})).sort(()=>Math.random()-.5);
+  zhSide.forEach(z=>{
+    const d=document.createElement('div');
+    d.dataset.id=z.id; d.dataset.side='zh';
+    d.innerHTML=`${z.txt}<div style="color:#999;font-size:.9rem;font-weight:400;">${z.py}</div>`;
+    d.onclick=()=>pick(d); g.appendChild(d);
+  });
+  ruSide.forEach(r=>{
+    const d=document.createElement('div');
+    d.dataset.id=r.id; d.dataset.side='ru'; d.textContent=r.txt;
+    d.onclick=()=>pick(d); g.appendChild(d);
+  });
+}
+function pick(el){
+  if(el.classList.contains('done')) return;
+  if(!mSel){ mSel=el; el.classList.add('sel'); return; }
+  if(mSel===el){ el.classList.remove('sel'); mSel=null; return; }
+  if(mSel.dataset.id===el.dataset.id && mSel.dataset.side!==el.dataset.side){
+    mSel.classList.remove('sel'); mSel.classList.add('done'); el.classList.add('done');
+    mSel=null; mDone++;
+    document.getElementById('matchScore').textContent=`Найдено пар: ${mDone} / 5`;
+    if(mDone===5) document.getElementById('matchScore').textContent='🎉 Все пары найдены! Отличная работа!';
+  } else {
+    mSel.classList.remove('sel'); mSel=null;
+  }
+}
+startMatch();
+
+/* Quiz */
+const QUIZ=[
+  {q:'Как будет «молоко»?', opts:['面包 miànbāo','牛奶 niúnǎi','咖啡 kāfēi','鸡蛋 jīdàn'], a:1},
+  {q:'Как будет «я пью молоко»?', opts:['我喝牛奶。','我吃牛奶。','我不喝牛奶。','牛奶喝我。'], a:0},
+  {q:'Где ставится 不 (bù) в отрицании?', opts:['В конце предложения','Перед глаголом','После дополнения','В начале предложения'], a:1},
+  {q:'Что значит 你喝什么？', opts:['Что ты пьёшь?','Ты пьёшь молоко.','Что ты ешь?','Я не пью кофе.'], a:0},
+  {q:'Как будет «я не пью кофе»?', opts:['我喝咖啡。','我喝不咖啡。','我不喝咖啡。','我不吃咖啡。'], a:2},
+  {q:'Что значит 早上好！?', opts:['Спокойной ночи!','Добрый вечер!','Доброе утро!','Привет!'], a:2},
+  {q:'Какой иероглиф означает «есть»?', opts:['喝','吃','早','好'], a:1},
+  {q:'Как будет «хлеб»?', opts:['面包 miànbāo','鸡蛋 jīdàn','牛奶 niúnǎi','早上 zǎoshang'], a:0},
+];
+let qIdx=0, qScore=0, quizStarted=false, qLock=false;
+function startQuiz(){
+  quizStarted=true; qIdx=0; qScore=0; renderQ();
+}
+function renderQ(){
+  qLock=false;
+  const t=QUIZ[qIdx];
+  document.getElementById('qScore').textContent=`Вопрос ${qIdx+1}/${QUIZ.length} · Очки: ${qScore}`;
+  document.getElementById('qbarFill').style.width=(qIdx/QUIZ.length*100)+'%';
+  document.getElementById('qText').textContent=t.q;
+  document.getElementById('qFeedback').textContent='';
+  document.getElementById('qNext').style.display='none';
+  const box=document.getElementById('qOpts'); box.innerHTML='';
+  const order=t.opts.map((o,i)=>({o,i})).sort(()=>Math.random()-.5);
+  order.forEach(({o,i})=>{
+    const b=document.createElement('button'); b.textContent=o;
+    b.onclick=()=>{
+      if(qLock) return; qLock=true;
+      if(i===t.a){ b.classList.add('correct'); qScore++;
+        document.getElementById('qFeedback').textContent='✅ Верно!'; 
+        document.getElementById('qFeedback').className='feedback ok';
+      } else {
+        b.classList.add('wrong');
+        box.children[t2index(t)].classList.add('correct');
+        document.getElementById('qFeedback').textContent='❌ Неверно. Правильный ответ выделен зелёным.';
+        document.getElementById('qFeedback').className='feedback no';
+      }
+      document.getElementById('qScore').textContent=`Вопрос ${qIdx+1}/${QUIZ.length} · Очки: ${qScore}`;
+      document.getElementById('qNext').style.display='inline-block';
+      if(qIdx===QUIZ.length-1) document.getElementById('qNext').textContent='Результат 🏁';
+    };
+    box.appendChild(b);
+  });
+  // map answer index to shuffled position
+  function t2index(t){
+    const opts=[...box.children];
+    const correctTxt=t.opts[t.a];
+    return opts.findIndex(b=>b.textContent===correctTxt);
+  }
+}
+function nextQ(){
+  if(qIdx<QUIZ.length-1){ qIdx++; renderQ(); }
+  else {
+    document.getElementById('qbarFill').style.width='100%';
+    document.getElementById('qText').textContent=`Итог: ${qScore} из ${QUIZ.length}`;
+    let msg = qScore===QUIZ.length ? '🏆 Идеально! Ты мастер утреннего китайского!' :
+              qScore>=6 ? '🎉 Отличный результат!' :
+              qScore>=4 ? '👍 Хорошо! Ещё немного практики.' :
+              '📚 Не расстраивайся — пройди карточки и грамматику ещё раз.';
+    document.getElementById('qOpts').innerHTML='';
+    document.getElementById('qFeedback').innerHTML=msg;
+    document.getElementById('qFeedback').className='feedback ok';
+    document.getElementById('qScore').textContent='';
+    document.getElementById('qNext').style.display='none';
+    quizStarted=false; qIdx=0; qScore=0;
+    document.getElementById('qNext').textContent='Следующий вопрос →';
+    setTimeout(()=>{ if(document.getElementById('quiz').classList.contains('show')) startQuiz(); }, 5000);
+  }
+}
+</script>
+</body>
+</html>
